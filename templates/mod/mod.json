@@ -1,0 +1,10 @@
+{
+  "id": "__ID__",
+  "name": "__NAME__",
+  "version": "0.1.0",
+  "author": "__AUTHOR__",
+  "description": "What this mod does, in one sentence.",
+  "main": "main.gd",
+  "enabled": true,
+  "loader": "__LOADER__"
+}
