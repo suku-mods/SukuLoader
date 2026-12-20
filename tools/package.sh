@@ -28,9 +28,31 @@ stage_loader() {  # stage_loader <root>
 		"$SUKULOADER"/tools/package/*.bat "$1/"
 }
 
+## Copy the files git tracks or would track (not in .gitignore), without the
+## developer's files and the player's folders: a zip holds what the repository
+## holds, so git-ignored files (art you can't share, for example) never ship.
+copy_tracked() {  # copy_tracked <mod dir> <dest>
+	local src="$1" dest="$2" f
+	mkdir -p "$dest"
+	(cd "$src" && git ls-files -z --cached --others --exclude-standard) |
+		while IFS= read -r -d '' f; do
+			case "$f" in
+				.gitignore|CLAUDE.md|tools/*|music/*|sounds/*|icons/*|replace/*|game_files/*) continue ;;
+			esac
+			[[ -f "$src/$f" ]] || continue  # deleted, still in the index
+			mkdir -p "$dest/$(dirname "$f")"
+			cp "$src/$f" "$dest/$f"
+		done
+}
+
 stage_mod() {  # stage_mod <mod dir> <root>
 	local id; id="$(mod_field "$1" id)"
-	copy_mod "$1" "$2/mods/$id"
+	if git -C "$1" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+		copy_tracked "$1" "$2/mods/$id"
+	else
+		echo "warning: $1 is not a git repository: zipping every file (.gitignore not applied)" >&2
+		copy_mod "$1" "$2/mods/$id"
+	fi
 	if [[ $WITH_SOUNDS == 1 && -d "$GAME/mods/$id/sounds" ]]; then
 		mkdir -p "$2/mods/$id/sounds"
 		find "$GAME/mods/$id/sounds" -maxdepth 1 -type f ! -name '_*' -exec cp {} "$2/mods/$id/sounds/" \;

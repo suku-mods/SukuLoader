@@ -43,6 +43,11 @@ mod's files in them. A mod's
 | `loader/SukuLoader-<version>.zip` | the loader, its installers and README.txt: every player needs it |
 | `mods/<id>/<id>-<version>.zip` | one mod (`mods/<id>/` plus `README-<id>.txt`: install, needed loader, credits). Players pick the mods they want |
 
+A mod's zip holds the files git tracks or would track: anything in the
+mod's `.gitignore` (art or sounds you can't share, for example) stays out
+of the zip, while `install.sh` still copies it into your own game. A mod
+folder that is not a git repository is zipped whole, with a warning.
+
 There is no zip with everything: players choose what to install.
 An existing zip is never replaced and old zips are never deleted.
 `--with-sounds` adds your own `<game>/mods/<id>/sounds/` to the zips.

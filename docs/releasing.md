@@ -10,7 +10,9 @@
    sounds or models by other people (copied into the zip's README-<id>.txt).
 4. Build the zips with `tools/package.sh <id>` ([tools.md](tools.md)). It
    never ships the player's own `sounds/`, `music/`, `icons/` or settings, nor
-   the mod's `tools/`, `CLAUDE.md` or git files.
+   the mod's `tools/`, `CLAUDE.md` or git files, nor anything in the mod's
+   `.gitignore`: list files you may not share there, and the zip holds only
+   what the repository holds.
 
 A released zip is never rebuilt: `package.sh` keeps an existing
 `<id>-<version>.zip`, so a change always needs a new version.
