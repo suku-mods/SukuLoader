@@ -8,8 +8,9 @@ extends Node
 ##   the tab's rows, then sets _content.custom_minimum_size.y to their height.
 ## - Rows of the race tab are 74 px apart: title (fit to 540 px), optional
 ##   tip under it, a SpinBox at x 566 and a reset icon_button at x 785.
-##   Item rows are 60 px apart from y 38: icon 47 x 47, title at x 59,
-##   SpinBox at x 460, 禁用/启用 button at x 670, reset at x 785.
+##   Item rows are 60 px apart (from y 0; from y 38 before the game's
+##   "Disable all" header): icon 47 x 47, title at x 59, SpinBox at x 460,
+##   禁用/启用 button at x 670, reset at x 785.
 ## - Values the game does not know are dropped when it saves its rules, so
 ##   the loader stores mod rows in mod_settings.cfg (rule_<key>).
 ## The game's _refresh() only touches its own rows; this script redraws
@@ -47,6 +48,7 @@ func _process(_delta: float) -> void:
 	if rules.is_empty():
 		_rows.clear()
 		return
+	_hook_toggle_all()
 	# The game rebuilt the tab (tab switch, language change): our rows are gone.
 	if _rows.is_empty() or _built_tab != tab or not is_instance_valid(_rows[0].input) \
 			or _rows[0].input.get_parent() != content:
@@ -131,6 +133,36 @@ func _build_row(content: Control, rule: Dictionary, y: float, items: bool) -> Di
 	var reset: Button = _menu.call("icon_button", content, "reset", Rect2(785, y + 5, 45, 43),
 		func() -> void: loader.set_rule(mod_id, key, rule.default, false), "恢复此项默认值")
 	return {"rule": rule, "title": title, "input": input, "toggle": toggle, "reset": reset}
+
+
+## The item weights tab's "Disable all / Enable all" button (game versions
+## that have it) only switches the game's items. Connected after the game's
+## own action, this makes every mod item follow: off when the game's items
+## are now all off, on otherwise (a mod item at 0 goes back to its default,
+## as the game puts its own back to 1x).
+func _hook_toggle_all() -> void:
+	var button: Variant = _menu.get("_toggle_all_items")
+	if not button is BaseButton or button.pressed.is_connected(_on_toggle_all):
+		return
+	button.pressed.connect(_on_toggle_all)
+
+
+func _on_toggle_all() -> void:
+	var options: Node = _menu.get("_options")
+	# has_enabled_items() came with the button (static on RaceOptions' script).
+	if options == null or not options.has_method("menu_profile"):
+		return
+	if not bool(options.editable()):
+		return
+	var disable := not bool(options.has_enabled_items(options.menu_profile()))
+	for rule in loader.get_rules("items"):
+		if not rule.can_disable:
+			continue
+		var value: float = loader.get_rule_value(rule.mod_id, rule.key)
+		if not disable and is_zero_approx(value):
+			value = rule.default
+		loader.set_rule(rule.mod_id, rule.key, value, disable)
+	loader.log_info("Custom Rules: mod items %s with the game's" % ("disabled" if disable else "enabled"))
 
 
 ## Same look as custom_options.gd's _refresh() for a row: " *" and the
