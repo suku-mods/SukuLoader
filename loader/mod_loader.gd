@@ -46,7 +46,7 @@ var _net: Node  # net.gd: messages between modded games online, the mod check
 var _modes_node: Node  # race_modes.gd: mod race modes in the game's mode lists
 var _hud_node: Node  # hud_panels.gd: race HUD panels fit their content
 
-const VERSION := "0.1.0"
+const VERSION := "0.1.1"
 const LOG_PREFIX := "[ModLoader] "
 const SETTINGS_FILE := "mod_settings.cfg"
 
