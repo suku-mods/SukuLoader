@@ -24,7 +24,7 @@ be given by id (a folder in `SUKU_MODS_DIR`) or by its path.
 | `tools/install.sh [mod...]` | the loader and the mods (all by default) into the game. `--loader`: only the loader |
 | `tools/uninstall.sh` | turn mods off: removes `override.cfg` and the loader scripts, keeps `mods/` |
 | `tools/second-copy.sh` | a second copy of the game on this PC (own Wine prefix, saves and log) to test online play over LAN: the Steam copy hosts, it joins `127.0.0.1`; `--log` prints its log path |
-| `tools/package.sh [--with-sounds] [mod...]` | release zips, below |
+| `tools/package.sh [--with-sounds] [--with-assets] [mod...]` | release zips, below |
 | `tools/normalize_audio.py --lufs -14 FILE...` | even out loudness (music -16, voices and effects -14); `--out new.mp3` converts |
 
 Install and package never overwrite or ship the player's files:
@@ -51,3 +51,7 @@ folder that is not a git repository is zipped whole, with a warning.
 There is no zip with everything: players choose what to install.
 An existing zip is never replaced and old zips are never deleted.
 `--with-sounds` adds your own `<game>/mods/<id>/sounds/` to the zips.
+`--with-assets` also builds `mods/<id>/<id>-<version>-with-assets.zip`: the
+mod with its git-ignored files too (your own build of art or sounds you may
+not publish, to share privately), still without git-ignored `src/` folders
+(sources such as `.kra` files), the player's folders and developer files.
